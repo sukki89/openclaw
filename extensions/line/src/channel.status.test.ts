@@ -113,3 +113,57 @@ describe("LINE buildAccountSnapshot", () => {
     expect(snapshot.configured).toBe(false);
   });
 });
+
+describe("LINE isConfigured", () => {
+  const isConfigured = linePlugin.config.isConfigured!;
+
+  function makeAccount(overrides: Partial<ResolvedLineAccount> = {}): ResolvedLineAccount {
+    return {
+      accountId: "default",
+      enabled: true,
+      channelAccessToken: "test-token",
+      channelSecret: "test-secret",
+      tokenSource: "inline",
+      config: {},
+      ...overrides,
+    };
+  }
+
+  it("returns true when both token and secret are present", () => {
+    expect(isConfigured(makeAccount())).toBe(true);
+  });
+
+  it("returns false when channelAccessToken is empty", () => {
+    expect(isConfigured(makeAccount({ channelAccessToken: "" }))).toBe(false);
+  });
+
+  it("returns false when channelSecret is empty", () => {
+    expect(isConfigured(makeAccount({ channelSecret: "" }))).toBe(false);
+  });
+});
+
+describe("LINE describeAccount", () => {
+  const describeAccount = linePlugin.config.describeAccount!;
+
+  function makeAccount(overrides: Partial<ResolvedLineAccount> = {}): ResolvedLineAccount {
+    return {
+      accountId: "default",
+      enabled: true,
+      channelAccessToken: "test-token",
+      channelSecret: "test-secret",
+      tokenSource: "inline",
+      config: {},
+      ...overrides,
+    };
+  }
+
+  it("sets configured=true when both token and secret are present", () => {
+    const desc = describeAccount(makeAccount());
+    expect(desc.configured).toBe(true);
+  });
+
+  it("sets configured=false when channelSecret is empty", () => {
+    const desc = describeAccount(makeAccount({ channelSecret: "" }));
+    expect(desc.configured).toBe(false);
+  });
+});
